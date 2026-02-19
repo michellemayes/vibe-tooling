@@ -58,6 +58,7 @@ Phase 1: Comment Cleanup
 - Do NOT remove license headers or legal notices
 - Do NOT remove comments that contain URLs to issues, specs, or documentation
 - Do NOT remove `// eslint-disable` or `@ts-ignore` that have an explanation after them
+- Do NOT auto-remove `// HACK`, `// FIXME`, or `// XXX` — flag them in the summary as "needs review" but leave them in place. The user can decide.
 - When in doubt, leave the comment. Phase 1 is for obvious slop only.
 
 ## Phase 2: Code Simplification
