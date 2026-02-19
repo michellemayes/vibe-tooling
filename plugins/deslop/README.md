@@ -5,7 +5,7 @@ Remove AI-generated code slop in 3 phases.
 ## Installation
 
 ```bash
-/plugin marketplace add <path-or-url-to-vibe-tooling>
+/plugin marketplace add michellemayes/vibe-tooling
 /plugin install deslop@vibe-tooling
 ```
 

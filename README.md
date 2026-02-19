@@ -5,8 +5,11 @@ A Claude Code plugin marketplace for code quality tools.
 ## Installation
 
 ```bash
-/plugin marketplace add <path-or-url-to-this-repo>
+/plugin marketplace add michellemayes/vibe-tooling
+/plugin install deslop@vibe-tooling
 ```
+
+Restart Claude Code after installation.
 
 ## Available Plugins
 
