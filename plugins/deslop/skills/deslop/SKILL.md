@@ -92,3 +92,90 @@ If the subagent found nothing to simplify:
 Phase 2: Code Simplification
   No simplification opportunities found.
 ```
+
+## Phase 3: Rename & Inline Proposals
+
+Analyze code for verbose identifiers and trivial wrappers, then propose changes for user approval.
+
+### Steps
+
+1. **Scan for verbose identifiers.** Read each target file and identify:
+   - **Verbose function names:** Names that can be shortened without losing meaning. Examples:
+     - `handleUserAuthenticationProcess` → `authenticate`
+     - `isCurrentlyLoadingData` → `isLoading`
+     - `getAllUserDataFromDatabase` → `getUsers`
+     - `performDataValidationCheck` → `validate`
+   - **Redundant prefixes/suffixes:** Repeated context in nested access:
+     - `userData.userEmail` → `userData.email`
+     - `configSettings.settingsTimeout` → `configSettings.timeout`
+     - `errorHandler.handleError` → `errorHandler.handle`
+   - **Overqualified variable names:** Names with unnecessary type or context suffixes:
+     - `userArray` → `users`
+     - `nameString` → `name`
+     - `isActiveBoolean` → `isActive`
+     - `resultData` → `result`
+
+2. **Scan for trivial wrappers.** Identify functions that:
+   - Call exactly one other function with the same or fewer arguments
+   - Add no logic, no error handling, no transformation
+   - Exist only as indirection
+   - Example: `function getUser(id) { return userService.get(id); }` — inline the call
+
+3. **Scan for unnecessary abstractions.** Identify:
+   - Single-use helper functions that obscure a simple operation
+   - Constants that are used once and whose name adds no clarity over the value
+   - Wrapper classes with one method that just delegates
+
+4. **Build proposal list.** For each finding, create a proposal with:
+   - File path and line number
+   - Current name/code
+   - Proposed name/code
+   - Brief rationale
+
+5. **Present to user.** Use `AskUserQuestion` with `multiSelect: true`:
+
+   ```
+   question: "Phase 3 found these rename and inline opportunities. Select which to apply:"
+   options:
+     - label: "authenticateUser → authenticate"
+       description: "src/auth.ts:42 — name is redundant in AuthService context"
+     - label: "Inline getUser wrapper"
+       description: "src/services.ts:15 — trivial wrapper around userRepo.find()"
+     - label: "userData.userEmail → userData.email"
+       description: "src/profile.ts:28 — redundant 'user' prefix"
+   ```
+
+   AskUserQuestion supports max 4 options. If there are more than 4 proposals, batch them into multiple questions grouped by type (renames first, then inlines, then abstractions).
+
+6. **Apply selected changes.** For each user-approved proposal:
+   - Use Edit tool with `replace_all: true` for renames (to catch all occurrences)
+   - For inlined wrappers, remove the wrapper function and replace all call sites
+   - For unnecessary abstractions, inline the code at the usage site and remove the abstraction
+
+7. **Output summary.**
+
+```
+Phase 3: Rename & Inline
+  Applied 3 of 5 proposals:
+    ✓ authenticateUser → authenticate (src/auth.ts, 4 occurrences)
+    ✓ Inlined getUser wrapper (src/services.ts, removed wrapper + 2 call sites updated)
+    ✓ userData.userEmail → userData.email (src/profile.ts, 1 occurrence)
+    ✗ Skipped: isLoading rename (user declined)
+    ✗ Skipped: resultData rename (user declined)
+```
+
+### Important Rules
+- Never rename exported/public API identifiers without highlighting that it's a breaking change.
+- Never rename identifiers that match an interface, protocol, or API contract.
+- For renames, always use `replace_all: true` to catch every occurrence in the file. Also search other files in the target set for cross-file references.
+
+## Completion
+
+After all phases complete (or whichever phases were selected), output a final summary:
+
+```
+Deslop complete.
+  Phase 1: N comments removed across M files
+  Phase 2: [code-simplifier summary]
+  Phase 3: N of M proposals applied
+```
