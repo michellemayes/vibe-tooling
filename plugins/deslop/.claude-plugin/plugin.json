@@ -1,0 +1,10 @@
+{
+  "name": "deslop",
+  "version": "0.1.0",
+  "description": "Remove AI-generated code slop: stale comments, verbose identifiers, trivial wrappers",
+  "author": {
+    "name": "Michelle"
+  },
+  "license": "MIT",
+  "keywords": ["code-quality", "cleanup", "deslop", "refactoring"]
+}
