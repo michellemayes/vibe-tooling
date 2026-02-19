@@ -59,3 +59,36 @@ Phase 1: Comment Cleanup
 - Do NOT remove comments that contain URLs to issues, specs, or documentation
 - Do NOT remove `// eslint-disable` or `@ts-ignore` that have an explanation after them
 - When in doubt, leave the comment. Phase 1 is for obvious slop only.
+
+## Phase 2: Code Simplification
+
+Delegate to the official `code-simplifier` subagent. This handles redundancy elimination, readability improvements, modernization, and structural improvements.
+
+### Steps
+
+1. **Launch code-simplifier.** Use the Task tool to dispatch a subagent:
+   - `subagent_type`: Use the general-purpose agent type
+   - In the prompt, instruct it to act as the code-simplifier agent
+   - Pass the list of target files
+   - Tell it to focus on:
+     - Replacing verbose custom implementations with built-in language features
+     - Simplifying complex conditional logic (guard clauses, early returns)
+     - Reducing nesting levels
+     - Consolidating duplicated logic patterns
+     - Updating to modern language idioms
+   - Tell it to NOT change external behavior — only internal structure
+
+2. **Wait for completion.** The subagent will make edits directly.
+
+3. **Report results.** After the subagent completes, output:
+
+```
+Phase 2: Code Simplification
+  [Summary of what the code-simplifier changed]
+```
+
+If the subagent found nothing to simplify:
+```
+Phase 2: Code Simplification
+  No simplification opportunities found.
+```
